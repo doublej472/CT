@@ -31,6 +31,24 @@ FNativeEntry<ABotSupport> ABotSupport::StaticNativeMap[] = {
 };
 LINK_NATIVES(ABotSupport);
 
+IMPLEMENT_CLASS(AHitMarkers);
+
+IMPLEMENT_CLASS(AMatchManager);
+FNativeEntry<AMatchManager> AMatchManager::StaticNativeMap[] = {
+	MAP_NATIVE(SetPlayerReadyState,0)
+	MAP_NATIVE(GetPlayerReadyState,0)
+	{NULL,NULL}
+};
+LINK_NATIVES(AMatchManager);
+
+IMPLEMENT_CLASS(ASkinChanger);
+FNativeEntry<ASkinChanger> ASkinChanger::StaticNativeMap[] = {
+	MAP_NATIVE(SetCloneSkin,0)
+	MAP_NATIVE(SetTrandoSkin,0)
+	{NULL,NULL}
+};
+LINK_NATIVES(ASkinChanger);
+
 IMPLEMENT_CLASS(AMPBot);
 FNativeEntry<AMPBot> AMPBot::StaticNativeMap[] = {
 	MAP_NATIVE(UpdatePawnAccuracy,0)

@@ -99,6 +99,99 @@ public:
 };
 
 
+class MODMPGAME_API AHitMarkers : public AAdminService
+{
+public:
+    void SendHitMessage(class APlayerController* Target, FString const& Victim, FString const& Part, FLOAT Damage)
+    {
+        DECLARE_NAME(SendHitMessage);
+        struct {
+            class APlayerController* Target;
+            FString Victim;
+            FString Part;
+            FLOAT Damage;
+        } Parms;
+        Parms.Target=Target;
+        Parms.Victim=Victim;
+        Parms.Part=Part;
+        Parms.Damage=Damage;
+        ProcessEvent(NSendHitMessage, &Parms);
+    }
+    DECLARE_CLASS(AHitMarkers,AAdminService,0|CLASS_Config,ModMPGame)
+	struct FHitEntry{
+		FLOAT LastHit;
+		FLOAT LastHealth;
+		FLOAT LastShield;
+	};
+	static TMap<FString, FHitEntry> LastHitByPlayerID;
+
+	// Overrides
+	virtual INT Tick(FLOAT DeltaTime, ELevelTick TickType);
+	virtual void Spawned();
+};
+
+
+class MODMPGAME_API AMatchManager : public AAdminService
+{
+public:
+    INT nNumReadyPlayers;
+    BITFIELD bReadyCheckActive:1 GCC_PACK(4);
+    void execSetPlayerReadyState(FFrame& Stack, void* Result);
+    void execGetPlayerReadyState(FFrame& Stack, void* Result);
+    INT GetActivePlayerCount()
+    {
+        DECLARE_NAME(GetActivePlayerCount);
+        struct {
+            INT ReturnValue;
+        } Parms;
+        Parms.ReturnValue=0;
+        ProcessEvent(NGetActivePlayerCount, &Parms);
+        return Parms.ReturnValue;
+    }
+    void PrintActivePlayerReadyState()
+    {
+        DECLARE_NAME(PrintActivePlayerReadyState);
+        ProcessEvent(NPrintActivePlayerReadyState, NULL);
+    }
+    void LiveReset()
+    {
+        DECLARE_NAME(LiveReset);
+        ProcessEvent(NLiveReset, NULL);
+    }
+    DECLARE_CLASS(AMatchManager,AAdminService,0|CLASS_Config,ModMPGame)
+    void TryFinishReadyCheck();
+    DECLARE_NATIVES(AMatchManager)
+};
+
+
+class MODMPGAME_API ASkinChanger : public AAdminService
+{
+public:
+    BITFIELD RandomizeBotSkins:1 GCC_PACK(4);
+    TArrayNoInit<class UShader*> CloneSkins GCC_PACK(4);
+    TArrayNoInit<class UShader*> TrandoSkins;
+    FLOAT NextSkinUpdateTime;
+    INT NextBotCloneSkin;
+    INT NextBotTrandoSkin;
+    void execSetCloneSkin(FFrame& Stack, void* Result);
+    void execSetTrandoSkin(FFrame& Stack, void* Result);
+    DECLARE_CLASS(ASkinChanger,AAdminService,0|CLASS_Config,ModMPGame)
+	// Overrides
+	virtual INT Tick(FLOAT DeltaTime, ELevelTick TickType);
+	virtual void Spawned();
+
+	struct FSkinEntry{
+		INT NumSeenBy;
+		INT CloneIndex;
+		INT TrandoIndex;
+	};
+
+	static TMap<FString, FSkinEntry> SkinsByPlayerID;
+	static INT                       LastSkinResetDay;
+    DECLARE_NATIVES(ASkinChanger)
+};
+
+
 class MODMPGAME_API AMPBot : public ACTBot
 {
 public:
@@ -188,6 +281,9 @@ public:
 #define AUTO_INITIALIZE_REGISTRANTS_MODMPGAME \
 	AAdminService::StaticClass(); \
 	ABotSupport::StaticClass(); \
+	AHitMarkers::StaticClass(); \
+	AMatchManager::StaticClass(); \
+	ASkinChanger::StaticClass(); \
 	AMPBot::StaticClass(); \
 	AAdminControl::StaticClass(); \
 	APatrolPoint::StaticClass(); \
